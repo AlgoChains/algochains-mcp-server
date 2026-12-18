@@ -248,6 +248,7 @@ except ImportError:
 from .memory_safety import get_memory_monitor, MemoryMonitor
 from .handlers.physical_world import PHYSICAL_WORLD_HANDLERS
 from .handlers.cricket_bot import CRICKET_BOT_HANDLERS
+from .handlers.proofk import PROOFK_HANDLERS
 from .tool_manifest import build_manifest
 from .tool_policy import (
     assp_policy_import_error,
@@ -478,6 +479,7 @@ app = Server("algochains-mcp-server", instructions=SERVER_INSTRUCTIONS)
 _HANDLER_REGISTRY = {
     **PHYSICAL_WORLD_HANDLERS,
     **CRICKET_BOT_HANDLERS,
+    **PROOFK_HANDLERS,
 }
 
 # ═══════════════════════════════════════════════════════════════════
@@ -529,6 +531,7 @@ def _classify_tool_annotations() -> dict[str, ToolAnnotations]:
         "discover_tools", "get_tool_details", "mcp_tool_manifest", "massive_search_endpoints",
         "browse_strategy_marketplace", "list_models", "list_feature_sets",
         "list_datasets", "list_rl_agents",
+        "proofk_list_contracts", "proofk_check_request", "proofk_verify_certificate",
     }
     compute = {
         "run_backtest", "validate_strategy", "validate_strategy_metrics", "optimize_strategy",
@@ -3134,6 +3137,18 @@ TOOLS = [
          inputSchema={"type": "object", "properties": {}, "required": []},
          annotations=ANNOT_READ_ONLY),
     # ═══════════════════════════════════════════════════════════════
+    # proofk — Rattle/AnTT-style contract proof kernel (read-only, Tier 0)
+    # ═══════════════════════════════════════════════════════════════
+    Tool(name="proofk_list_contracts", description="List the bundled proofk .skc contracts (name, builtins, guard count, SHA-256 digest). Read-only verification metadata; no broker or execution access.",
+         inputSchema={"type": "object", "properties": {}, "required": []},
+         annotations=ANNOT_READ_ONLY),
+    Tool(name="proofk_check_request", description="Elaborate a request JSON against a proofk contract and recheck the proof with the kernel (fast|reference|both). Returns ALLOW/REFUSE/rejected. Pure verification; never places, sizes or approves an order.",
+         inputSchema={"type": "object", "properties": {"contract": {"type": "string", "description": "Contract name from proofk_list_contracts"}, "request": {"type": "object", "description": "Request mapping (ints exact, micro-dollars for money)"}, "claim": {"type": "string", "enum": ["auto", "allow", "refuse"], "default": "auto"}, "kernel_mode": {"type": "string", "enum": ["fast", "reference", "both"], "default": "fast"}, "include_certificate": {"type": "boolean", "default": False}}, "required": ["contract", "request"]},
+         annotations=ANNOT_READ_ONLY),
+    Tool(name="proofk_verify_certificate", description="Recheck a finished proofk certificate with no elaborator claim: recomputes every SHA-256 digest, recompiles the embedded .skc source and rejudges the proof trace (fast|reference|both). Read-only.",
+         inputSchema={"type": "object", "properties": {"certificate": {"type": "object", "description": "Certificate JSON produced by proofk_check_request"}, "kernel_mode": {"type": "string", "enum": ["fast", "reference", "both"], "default": "fast"}}, "required": ["certificate"]},
+         annotations=ANNOT_READ_ONLY),
+    # ═══════════════════════════════════════════════════════════════
     # Cricket Bot (Avi's external partner API — Agent Cricket007 listing, 5 tools)
     # Read-only observability; advisory only, never a trading dependency.
     # ═══════════════════════════════════════════════════════════════
@@ -5113,6 +5128,10 @@ TIER1_TOOL_NAMES = {
     "submit_to_marketplace",
     "query_data_warehouse",
     "mcp_tool_manifest",
+    # proofk — read-only contract verification
+    "proofk_list_contracts",
+    "proofk_check_request",
+    "proofk_verify_certificate",
     # V21 — Most-used new tools in Tier 1
     "run_evolution_cycle",
     "get_footprint_chart",

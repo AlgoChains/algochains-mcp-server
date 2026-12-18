@@ -1,0 +1,11 @@
+# real-data-only - pyproject description: "real data only"; root AGENTS.md hard lock:
+# "Real data only. Never invent emails." Tools return real broker/market state, never
+# synthetic, placeholder or invented values.
+
+contract real-data-only
+builtins none
+description "AlgoChains real-data only: no synthetic, placeholder or invented values returned as real data"
+
+guard no_synthetic "synthetic data produced for a live-data tool" : not synthetic_data
+guard no_placeholder "placeholder values returned as real data" : not placeholder_data
+guard no_invented "invented entity or identifier returned" : not invented_entity

@@ -1,0 +1,19 @@
+# account-protection - src/algochains_mcp/account_protection/guards.py defaults:
+# PositionSizeGuard: single order notional max 25% of equity; futures max 2 contracts per $10K
+#   equity (max(1, int(equity / 10_000) * 2)); one position max 10% of equity (WARN threshold).
+# DailyLossGuard: soft limit 2% of equity (new positions blocked), hard limit 5% (all halted).
+# DrawdownGuard: block at 10% from peak, emergency flatten at 15%.
+# Percentages are integer basis points (2% = 200bp, 5% = 500bp, 10% = 1000bp, 15% = 1500bp).
+
+contract account-protection
+builtins none
+description "Pre-trade account protection (guards.py defaults): positive equity, daily loss soft/hard, drawdown block/flatten, position size, futures contracts"
+
+guard equity_positive "Cannot trade with zero or negative equity" : equity_micros > 0
+guard daily_loss_soft "Daily loss at or above the soft limit (default 2% of equity): new positions blocked" : daily_loss_bp < daily_soft_limit_bp
+guard daily_loss_hard "HARD STOP: daily loss at or above the hard limit (default 5% of equity): all trading halted" : daily_loss_bp < daily_hard_limit_bp
+guard drawdown_block "Drawdown at or above the block threshold (default 10% from peak): new trades blocked" : drawdown_bp < drawdown_block_bp
+guard drawdown_flatten "EMERGENCY: drawdown at or above the flatten threshold (default 15%): flatten all positions" : drawdown_bp < drawdown_flatten_bp
+guard order_size "Order notional above max_order_pct of equity (default 25% = 2500bp)" : order_notional_pct_bp <= max_order_pct_bp
+cap positive_stake_hint "Order notional must be non-negative" : notional_micros >= 0
+cap futures_contracts "Futures order above the per-equity contract limit" : not futures or qty <= futures_max_contracts

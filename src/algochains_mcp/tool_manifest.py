@@ -36,6 +36,9 @@ _TOOL_OVERRIDES: dict[str, dict[str, Any]] = {
     },
     "discover_tools": {"implementation_status": "full", "required_env": [], "notes": "Semantic search over tool index."},
     "get_tool_details": {"implementation_status": "full", "required_env": [], "notes": ""},
+    "proofk_list_contracts": {"implementation_status": "full", "required_env": [], "notes": "Lists bundled proofk .skc contracts (read-only Tier 0)."},
+    "proofk_check_request": {"implementation_status": "full", "required_env": [], "notes": "Pure kernel check of a request against a proofk contract; never sizes or orders."},
+    "proofk_verify_certificate": {"implementation_status": "full", "required_env": [], "notes": "Recomputes digests and rejudges a proofk certificate (read-only Tier 0)."},
     "execute_dynamic_tool": {"implementation_status": "partial", "required_env": [], "notes": "Dispatches to target tool; target may be stub."},
     "get_bot_health": {
         "implementation_status": "full",
