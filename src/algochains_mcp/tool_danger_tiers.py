@@ -63,6 +63,10 @@ _TOOL_TIERS: dict[str, int] = {
     "search_tradovate_contracts": TIER_READ_ONLY,
     "get_tradovate_risk_snapshot": TIER_READ_ONLY,
     "get_bot_health": TIER_READ_ONLY,
+    # proofk — pure local verification (no broker, network or writes)
+    "proofk_list_contracts": TIER_READ_ONLY,
+    "proofk_check_request": TIER_READ_ONLY,
+    "proofk_verify_certificate": TIER_READ_ONLY,
     "query_codegraph": TIER_READ_ONLY,
     "graphiti_search": TIER_READ_ONLY,
     "graphiti_temporal_query": TIER_READ_ONLY,
